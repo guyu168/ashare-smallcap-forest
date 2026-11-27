@@ -58,7 +58,7 @@ def fit_forest(x, y, seed=42, tree_count=64, max_depth=3, min_leaf=80):
     return forest
 
 
-def train(samples):
+def train(samples, features=FEATURES):
     rows = samples.loc[(samples.exit_day < CUTOFF) & (samples.day < samples.exit_day)].copy()
     rows = rows.sort_values(["day", "cap_rank"])
     if rows.empty or rows.duplicated(["day", "symbol"]).any() or not rows.groupby("day").size().eq(60).all():
@@ -66,14 +66,28 @@ def train(samples):
     rows = rows.dropna(subset=["holding_return"])
     median_return = rows.groupby("day").holding_return.transform("median")
     above = rows.holding_return.gt(median_return)
-    x = rows[FEATURES].replace([np.inf, -np.inf], np.nan)
+    x = rows[features].replace([np.inf, -np.inf], np.nan)
     medians = x.median()
     if medians.isna().any():
         raise ValueError("Each training feature needs at least one observation.")
     trees = fit_forest(x.fillna(medians).to_numpy(), above.to_numpy(dtype=float))
-    return {"features": FEATURES, "training_medians": medians.to_dict(), "seed": 42,
+    return {"features": features, "training_medians": medians.to_dict(), "seed": 42,
             "training_label": "next monthly holding return above training pool median",
             "label_cutoff_exclusive": str(CUTOFF.date()), "trees": trees}
+
+
+def training_samples(bars_dir, calendar_path, master_path):
+    calendar = pd.DatetimeIndex(pd.read_csv(calendar_path, parse_dates=["date"]).date)
+    master = pd.read_csv(master_path, parse_dates=["list_date", "delist_date"])
+    cohort = pd.read_csv(ROOT / "examples/training_universe.csv")
+    master = cohort.merge(master, on="symbol", how="left", validate="one_to_one")
+    if master.list_date.isna().any():
+        raise ValueError("The security master must cover every training stock.")
+    candidates = build_candidates(bars_dir, calendar, master, pd.Timestamp("2010-02-01"),
+                                  pd.Timestamp("2019-12-31"), with_outcomes=True)
+    samples = candidates.groupby("day").head(60).copy()
+    samples["cap_rank"] = samples.groupby("day").cumcount() + 1
+    return samples
 
 
 if __name__ == "__main__":
@@ -90,15 +104,6 @@ if __name__ == "__main__":
     else:
         if not args.master or not args.calendar:
             parser.error("--bars-dir requires --master and --calendar")
-        calendar = pd.DatetimeIndex(pd.read_csv(args.calendar, parse_dates=["date"]).date)
-        master = pd.read_csv(args.master, parse_dates=["list_date", "delist_date"])
-        cohort = pd.read_csv(ROOT / "examples/training_universe.csv")
-        master = cohort.merge(master, on="symbol", how="left", validate="one_to_one")
-        if master.list_date.isna().any():
-            raise ValueError("The security master must cover every training stock.")
-        candidates = build_candidates(args.bars_dir, calendar, master, pd.Timestamp("2010-02-01"),
-                                      pd.Timestamp("2019-12-31"), with_outcomes=True)
-        samples = candidates.groupby("day").head(60).copy()
-        samples["cap_rank"] = samples.groupby("day").cumcount() + 1
+        samples = training_samples(args.bars_dir, args.calendar, args.master)
     args.output.write_text(json.dumps(train(samples), allow_nan=False), encoding="utf-8")
     print(f"Saved fitted forest to {args.output}")
