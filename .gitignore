@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+data/
+replay/
+/forest_retrained.json
+/targets.csv
+/all_targets.csv.gz
+/candidates.csv.gz
+examples/training.csv.gz
