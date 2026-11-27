@@ -18,6 +18,10 @@ The index closes were 4,152.24 at the first rebalance and 4,357.62 on the final 
 
 The colors now distinguish portfolios. The dashed black line is the CSI 300 price index. All four series show the value of one unit of starting capital.
 
+![Cumulative log returns of the three portfolios and the CSI 300 from January 2020 to September 2026](cumulative_log_returns.png)
+
+Cumulative log return is the natural logarithm of wealth relative to initial capital. A rise of 0.693 corresponds to a doubling of wealth. The portfolios include first-day trading costs.
+
 | Portfolio | Annualized return | Sharpe | Max drawdown | Ending value per 1 invested | Cumulative relative return vs. CSI 300 |
 |---|---:|---:|---:|---:|---:|
 | Small-cap baseline | 25.94% | 0.931 | −47.37% | 4.737 | +351.42% |
@@ -35,6 +39,6 @@ All three strategies also start from cash on **January 2, 2025** and run to Sept
 
 The dated benchmark closes come from the archived Tencent Finance series for `sh000300`, cross-checked against Sohu for all 1,636 trading sessions (maximum absolute discrepancy ≤0.01 index point). All benchmark dates match the strategy calendar. The table and charts use only these observed closes. [Published benchmark series](csi300.csv) · [CSI index factsheet](https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/en/000300factsheeten.pdf) · [Calculation methodology](https://csi-web-dev.oss-cn-shanghai-finance-1-pub.aliyuncs.com/static/html/csindex/public/uploads/indices/detail/files/en/000300_Index_Methodology_en.pdf)
 
-Run `python -m part1_market.figures` from the repository root to regenerate the three-panel figure, individual enlargements and four-series comparison. [Daily values and relative returns](daily_comparison.csv) · [Metrics](benchmark_summary.csv) · [Execution code](backtest.py) · [Training, inputs, and related literature](methods.md)
+Run `python -m part1_market.figures` from the repository root to regenerate the three-panel figure, individual enlargements, portfolio values and cumulative log returns. [Daily values and relative returns](daily_comparison.csv) · [Metrics](benchmark_summary.csv) · [Execution code](backtest.py) · [Training, inputs, and related literature](methods.md)
 
 [Original chart for the two account start dates](../results/net_value.png)

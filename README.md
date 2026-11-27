@@ -38,6 +38,10 @@ Every panel covers January 2, 2020 through September 30, 2026, with the same per
 
 The colors now distinguish portfolios. The dashed black line is the CSI 300 price index. All four series show the value of one unit of starting capital.
 
+![Cumulative log returns of the three portfolios and the CSI 300 from January 2020 to September 2026](part1_market/cumulative_log_returns.png)
+
+Cumulative log return is the natural logarithm of wealth relative to initial capital. A rise of 0.693 corresponds to a doubling of wealth. The portfolios include first-day trading costs.
+
 ### Backtest results
 
 Each window starts with cash and includes commissions, slippage, and sell-side stamp duty. The recent window starts from cash inside the longer period, so the evidence from the two windows overlaps.

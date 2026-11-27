@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 
@@ -72,6 +73,18 @@ def main():
         line(ax,nav[key],key)
     ax.set_ylabel("Portfolio value (initial capital = 1)")
     finish(fig,ax,HERE/"overview.png")
+
+    wealth = nav[[*KEYS, "csi300"]]
+    if not np.isfinite(wealth).all().all() or (wealth <= 0).any().any():
+        raise ValueError("Cumulative log returns require finite, positive portfolio values.")
+    log_returns = np.log(wealth)  # All four series use one unit of initial capital.
+    fig, (ax,) = figure("Cumulative log returns of the three portfolios and the CSI 300")
+    ax.axhline(0, color="#727272", linewidth=0.7, zorder=0)
+    for key in log_returns:
+        line(ax, log_returns[key], key)
+    ax.set_ylabel("Cumulative log return")
+    finish(fig, ax, HERE / "cumulative_log_returns.png")
+
     nav.to_csv(HERE/"daily_comparison.csv",index_label="date")
     pd.DataFrame(stats).to_csv(HERE/"benchmark_summary.csv",index=False)
 
