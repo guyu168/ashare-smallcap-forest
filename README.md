@@ -72,6 +72,14 @@ The small-cap forest gained **1.77 percentage points** in annualized return over
 
 ![Forest, low-turnover, and 50/50 portfolios with drawdowns](part2_allocation/risk_comparison.png)
 
+**After-cost performance, January 2, 2020 to September 30, 2026**
+
+| Strategy | Annualized return | Sharpe ratio | Maximum drawdown |
+|---|---:|---:|---:|
+| Main-board small-cap forest | **27.71%** | 0.999 | −48.00% |
+| Main-board low turnover | 9.73% | 0.759 | −15.82% |
+| Monthly 50/50 blend | 19.83% | **1.100** | −23.29% |
+
 Both sleeves now select from the eligible Shanghai and Shenzhen main boards. The small-cap sleeve uses exactly the Part 1 forest holdings. From January 2020 to September 2026 its maximum drawdown was **48.00%**, compared with **15.82%** for broad low turnover and **23.29%** for their monthly 50/50 blend. The blend earned **19.83% annualized** versus **27.71%** for the forest, and increased Sharpe from **0.999 to 1.100**. From a fresh 2025 start the blend had a lower drawdown and a slightly lower Sharpe than the forest. [Full-market allocation, weights and results](part2_allocation/README.md) · [Original fixed-500 experiment](part2_allocation/fixed500/README.md)
 
 ## Part 3 · Which forest factors affected the results?
