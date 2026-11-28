@@ -1,6 +1,6 @@
 # Part 3 · Which of the seven forest inputs matter?
 
-We refitted every one of the **127 nonempty subsets** of the seven original inputs. Each fit uses the same 7,080 pre-2020 training observations, stock-month labels, seed 42, 64 trees, depth limit, one-feature-per-node sampling and minimum leaf size. For each fit we tested the same monthly top-30 rule separately on two universes: the 60 smallest eligible stocks in the full main-board market (Part 1), and the 60 smallest in the original fixed test cohort (Part 2). Transaction rules and fees match the published baselines.
+We refitted every one of the **127 nonempty subsets** of the seven original inputs. Each fit uses the same 7,080 pre-2020 training observations, stock-month labels, seed 42, 64 trees, depth limit, one-feature-per-node sampling and minimum leaf size. For each fit we tested the same monthly top-30 rule separately on two universes: the 60 smallest eligible stocks in the full main-board market used in Parts 1 and 2, and the 60 smallest in the original fixed 500-stock test cohort. The latter universe is also used in the [archived allocation study](../part2_allocation/fixed500/README.md). Transaction rules and fees match the published baselines.
 
 ## Remove one feature at a time
 

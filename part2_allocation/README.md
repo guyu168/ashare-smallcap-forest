@@ -1,24 +1,55 @@
-# Part 2 · How much risk did a low-turnover allocation remove?
+# Part 2 · Does a low-turnover allocation reduce small-cap risk?
 
-This reproduces the earlier allocation experiment. Its forest selects 30 stocks from the smallest 60 eligible members of the **fixed 500-stock test cohort**. Part 1 applies the frozen forest to the full main-board universe. The forest leg here therefore earned 22.77% annualized over the long window, compared with 27.71% for Part 1's market-wide small-cap screen.
+## Stock universe and monthly orders
 
-The standalone low-turnover rule searches the eligible main boards and selects the 30 stocks with the lowest positive 20-session average share turnover (20 valid observations required). The forest and low-turnover sleeves each target equal weights internally. The fixed blend assigns 50% of capital to each, adds overlapping stock weights, and executes the resulting stock orders in a single account at the monthly close. Returns include trading costs and position constraints.
+Every month both strategies start with the eligible Shanghai and Shenzhen main boards. The candidate count ranges from 2,141 to 3,036. The listing-age, ST, trading-status, market-cap and liquidity filters match Part 1. This universe excludes ChiNext, STAR Market and the Beijing Stock Exchange. [Eligibility and execution](../part1_market/methods.md)
 
-![Growth of one unit of capital and drawdowns for the forest, low-turnover sleeve and 50/50 blend](risk_comparison.png)
+| Portfolio | Monthly selection | Target weights |
+|---|---|---|
+| Small-cap forest | Take the 60 smallest eligible stocks by prior-close total market cap. Rank them with the frozen Part 1 forest and buy the top 30. | Equal weight across 30 stocks |
+| Broad low turnover | Buy the 30 stocks with the lowest positive average share turnover over the previous 20 sessions, requiring 20 valid observations. | Equal weight across 30 stocks |
+| 50/50 blend | Combine the two target lists in one account and add the weights of overlapping holdings. | 50% of capital per sleeve |
+
+The forest learned from the 60 smallest eligible members of a fixed **training** cohort of 500 stocks each month in 2010–2019. This allocation test uses the frozen model on later dates. It applies no training-cohort or test-cohort membership filter. Across 81 rebalances, the forest selected 378 distinct stocks, including 313 outside the original 500-stock test cohort. Monthly targets and daily standalone forest NAV match Part 1’s `size60_forest30` in both accounts. [Part 1 targets](../results/targets.csv.gz) · [Part 2 targets](monthly_sleeves.csv.gz)
+
+## Performance after costs
+
+![Portfolio values and drawdowns for the full main-board small-cap forest, broad low-turnover portfolio and their monthly 50/50 blend](risk_comparison.png)
+
+Both windows start with CNY 1 million in cash and end September 30, 2026. Initial trade dates are January 2, 2020 and January 2, 2025. Orders execute at the monthly rebalance close, with transaction costs, price limits and 100-share lots.
 
 | Portfolio | 2020-start CAGR | Volatility | Max drawdown | Sharpe | 2025-start CAGR | Max drawdown | Sharpe |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Fixed-cohort small-cap forest | 22.77% | 26.52% | −42.73% | 0.938 | 32.39% | −26.77% | 1.307 |
+| Small-cap forest | 27.71% | 30.00% | −48.00% | 0.999 | 31.10% | −29.02% | 1.111 |
 | Broad low turnover | 9.73% | 13.99% | −15.82% | 0.759 | 5.75% | −12.74% | 0.556 |
-| Monthly 50/50 blend | 16.97% | 17.42% | −20.53% | 1.023 | 18.68% | −15.95% | 1.245 |
-| Rolling maximum-Sharpe weights | 12.38% | 18.37% | −28.90% | 0.752 | 6.27% | −21.40% | 0.496 |
+| Monthly 50/50 blend | 19.83% | 18.68% | −23.29% | 1.100 | 18.21% | −17.81% | 1.106 |
+| Rolling maximum-Sharpe weights | 14.90% | 19.74% | −35.57% | 0.830 | 6.02% | −22.18% | 0.470 |
 
-The two accounts begin January 2 of 2020 and 2025 respectively and end September 30, 2026. The rolling rule estimates weights using only the previous 504 daily sleeve returns, searches forest weights from 0% to 100% in five-point steps, and uses 50/50 before it has enough history. A separate fixed allocation chosen using 2020–2024 Sharpe assigned 35% to the forest. In the fresh 2025 account, it earned 14.73% annualized with a 1.149 Sharpe and a −14.57% drawdown.
+Daily returns of the two standalone portfolios had a correlation of 0.393 over the longer window. The 50/50 blend reduced maximum drawdown by **24.71 percentage points** compared with the forest and raised Sharpe from **0.999 to 1.100**. Its annualized return fell by **7.88 points**. In the 2025-start account the blend also reduced drawdown, although its Sharpe of 1.106 was slightly below the forest’s 1.111.
 
-**Risk and return.** Over the long window the low-turnover sleeve's volatility was about half the forest's, and the 50/50 blend reduced maximum drawdown by 22.20 percentage points versus the forest. The two daily sleeve returns had a correlation of 0.464. The reduction in risk came with lower annualized returns. The rolling optimizer also realized a lower Sharpe than fixed 50/50 in both windows.
+The low-turnover positions were much larger. Across monthly targets, the median market cap was CNY 103.23 billion for low turnover and CNY 1.67 billion for the forest. CSI 300 members accounted for 64.28% and 0% of their respective stock-month positions. Both size and turnover exposures differed, which limits attribution of the drawdown reduction to turnover alone.
 
-**What the test can establish.** The low-turnover holdings were also much larger: their median total market cap was about CNY 103.2 billion, versus CNY 2.3 billion for the forest. About 64% of low-turnover stock-months were CSI 300 constituents, compared with 0% for the forest. These portfolios show a historical drawdown difference; attributing it specifically to turnover would require comparing low and high turnover at matched market caps.
+## Alternative weights
+
+The rolling rule selects a forest weight from 0% to 100% in five-percentage-point steps using the previous 504 daily sleeve returns. It uses 50/50 until that much history is available. A separate test chose a fixed weight by ranking the realized stock-level portfolios on 2020–2024 Sharpe. That calibration selected 40% forest and 60% low turnover. From a fresh start in 2025 this portfolio earned **15.31% annualized**, with a **1.057 Sharpe** and **−16.51% maximum drawdown**. [Calibration grid](calibration.csv) · [All portfolio metrics](comparison.csv)
+
+## Why the original study used 500 test stocks
+
+The earlier study reserved a second fixed 500-stock cohort disjoint from training. Limiting the forest to this cohort tested whether it could rank previously unseen stock identities on later dates. The low-turnover portfolio already searched the eligible main boards. This earlier experiment answers a separate generalization question and remains available with its original table, figure and holdings. [Fixed-cohort experiment](fixed500/README.md) · [500 test stocks](../part3_factors/test_universe.csv)
 
 ## Reproduce
 
-Run `python -m part2_allocation.figures` to draw the published net-value and drawdown chart. With daily quotes covering the published holdings, run `python -m part2_allocation.blend --quotes data/quotes.csv.gz` to reconstruct both accounts from the stock-level orders. Quote fields follow [Part 1](../part1_market/methods.md). [Monthly sleeve holdings](monthly_sleeves.csv.gz) · [Summary](comparison.csv) · [2020 NAV](daily_2020.csv) · [2025 NAV](daily_2025.csv) · [Weight calibration](calibration.csv)
+From the repository root, use the published holdings and daily quotes covering every target stock to replay both accounts. To rebuild the two holdings lists as well, pass the monthly full-market candidates created with Part 1's `features.py`. The forest picks come from the published Part 1 targets by default. Supply `--targets` to use regenerated Part 1 targets. [Daily quote fields](../part1_market/methods.md)
+
+```bash
+python -m part2_allocation.blend --quotes data/quotes.csv.gz
+python -m part2_allocation.figures
+```
+
+To rebuild holdings and run the same replay:
+
+```bash
+python -m part2_allocation.blend --quotes data/quotes.csv.gz --market-candidates candidates.csv.gz
+```
+
+[2020-start daily NAV](daily_2020.csv) · [2025-start daily NAV](daily_2025.csv) · [Monthly holdings and execution order](monthly_sleeves.csv.gz)

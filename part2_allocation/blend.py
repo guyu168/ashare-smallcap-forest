@@ -12,6 +12,18 @@ HERE = Path(__file__).resolve().parent
 GRID = np.arange(21) / 20
 
 
+def market_members(candidates, targets):
+    """Use the Part 1 small-cap forest and independently rank turnover across the main boards."""
+    forest = targets.loc[targets.strategy.eq("size60_forest30")].sort_values(["day", "cap_rank"])
+    low = candidates.loc[candidates.turn20.gt(0)].sort_values(["day", "turn20", "symbol"])
+    low = low.groupby("day").head(30)
+    if set(forest.day) != set(low.day):
+        raise ValueError("The two sleeves must cover the same rebalance dates.")
+    members = pd.concat([forest.assign(sleeve="forest"), low.assign(sleeve="low")], ignore_index=True)
+    members["order"] = members.groupby(["day", "sleeve"]).cumcount() + 1
+    return members[["day", "sleeve", "order", "symbol"]].sort_values(["day", "sleeve", "order"])
+
+
 def portfolio(dates, panel, delist, sleeves, fractions):
     schedule, allocations = {}, {}
     for day, fraction in fractions.items():
@@ -77,9 +89,20 @@ def run(quotes, members, out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quotes",type=Path,required=True)
-    parser.add_argument("--members",type=Path,default=HERE/"monthly_sleeves.csv.gz")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--members", type=Path, default=HERE/"monthly_sleeves.csv.gz")
+    source.add_argument("--market-candidates", type=Path, help="Rebuild holdings from the full Part 1 monthly candidate snapshots.")
+    parser.add_argument("--targets", type=Path, default=HERE.parent/"results/targets.csv.gz")
     parser.add_argument("--output",type=Path,default=HERE)
     args = parser.parse_args()
     quotes = pd.read_csv(args.quotes,parse_dates=["date","delist_date"],float_precision="round_trip")
-    members = pd.read_csv(args.members,parse_dates=["day"])
+    if args.market_candidates:
+        candidates = pd.read_csv(args.market_candidates, usecols=["day", "symbol", "turn20"],
+                                 parse_dates=["day"], float_precision="round_trip")
+        targets = pd.read_csv(args.targets, parse_dates=["day"])
+        members = market_members(candidates, targets)
+        args.output.mkdir(parents=True, exist_ok=True)
+        members.to_csv(args.output/"monthly_sleeves.csv.gz", index=False)
+    else:
+        members = pd.read_csv(args.members,parse_dates=["day"])
     run(quotes,members,args.output)

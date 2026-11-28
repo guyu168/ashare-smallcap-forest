@@ -10,7 +10,7 @@ STYLES = {
     "size60_forest30": ("Small-cap forest", "#8D3081", "-"),
     "csi300": ("CSI 300 price index", "#222222", "--"),
     "excess": ("Cumulative relative return", "#007963", "-"),
-    "forest": ("Small-cap forest · fixed cohort", "#8D3081", "-"),
+    "forest": ("Small-cap forest · main boards", "#8D3081", "-"),
     "low": ("Low-turnover stocks", "#007963", "--"),
     "equal": ("50/50 stock-level blend", "#C84B06", "-"),
 }

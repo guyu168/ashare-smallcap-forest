@@ -1,4 +1,4 @@
-"""Plot and summarize two standalone portfolios and the archived monthly allocation."""
+"""Compare the main-board small-cap forest, broad low-turnover stocks and their allocation."""
 from pathlib import Path
 
 import pandas as pd

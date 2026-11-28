@@ -72,7 +72,7 @@ The small-cap forest gained **1.77 percentage points** in annualized return over
 
 ![Forest, low-turnover, and 50/50 portfolios with drawdowns](part2_allocation/risk_comparison.png)
 
-In the original allocation experiment, the small-cap forest selected from a fixed 500-stock test cohort. Its maximum drawdown was **42.73%**, versus **15.82%** for a broad low-turnover portfolio and **20.53%** for their monthly 50/50 blend. The blend earned 16.97% annualized, between the two standalone portfolios. Low-turnover holdings were also much larger; both turnover and size exposures differed. [Allocation rules, alternative weights and results](part2_allocation/README.md)
+Both sleeves now select from the eligible Shanghai and Shenzhen main boards. The small-cap sleeve uses exactly the Part 1 forest holdings. From January 2020 to September 2026 its maximum drawdown was **48.00%**, compared with **15.82%** for broad low turnover and **23.29%** for their monthly 50/50 blend. The blend earned **19.83% annualized** versus **27.71%** for the forest, and increased Sharpe from **0.999 to 1.100**. From a fresh 2025 start the blend had a lower drawdown and a slightly lower Sharpe than the forest. [Full-market allocation, weights and results](part2_allocation/README.md) · [Original fixed-500 experiment](part2_allocation/fixed500/README.md)
 
 ## Part 3 · Which forest factors affected the results?
 
@@ -113,7 +113,7 @@ The full-market winner selected through 2024 returned 31.29% annualized in the l
 
 ## What the forest learned
 
-On January 4, 2010, 500 Shanghai and Shenzhen main-board stocks were sampled without replacement (seed 42) from securities with a valid opening price, active trading, and consistent price records. Each month, training used the 60 smallest eligible members of that fixed cohort. This yielded **7,080 stock-month observations across 118 months and 283 distinct stocks**. Entry dates ran from February 1, 2010 through November 1, 2019. The last training label was realized on December 2, 2019. From 2020 onward the forest stayed fixed, and any eligible main-board stock could enter the Part 1 portfolios, including members of the original cohort. [Training cohort](examples/training_universe.csv)
+On January 4, 2010, 500 Shanghai and Shenzhen main-board stocks were sampled without replacement (seed 42) from securities with a valid opening price, active trading, and consistent price records. Each month, training used the 60 smallest eligible members of that fixed cohort. This yielded **7,080 stock-month observations across 118 months and 283 distinct stocks**. Entry dates ran from February 1, 2010 through November 1, 2019. The last training label was realized on December 2, 2019. From 2020 onward the forest stayed fixed, and any eligible main-board stock could enter the Part 1 and Part 2 portfolios, including members of the original cohort. [Training cohort](examples/training_universe.csv)
 
 The target is whether a stock's adjusted close-to-close return between consecutive monthly rebalances exceeds the median among that month's 60 candidates. Each feature uses information through the previous trading session's close.
 
